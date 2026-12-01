@@ -5,7 +5,7 @@
     category: "config",
     defaults: {
       name:       { value: "autoterm-proxy-usb" },
-      heaterType: { value: "2D", required: true },
+      heaterType: { value: "Air 2D", required: true },
       port:       { value: "/dev/ttyUSB0", required: true },
       baudRate:   { value: 115200, required: true, validate: RED.validators.number() },
       retryDelay: { value: 2000, validate: RED.validators.number() },
@@ -31,8 +31,14 @@
   <div class="form-row">
     <label for="node-config-input-heaterType"><i class="fa fa-fire"></i> Heater type</label>
     <select id="node-config-input-heaterType">
-      <option value="2D">Autoterm 2D – 4.4 ml/pulse</option>
-      <option value="4D">Autoterm 4D – 6.8 ml/pulse</option>
+      <option value="" disabled selected>Select a model</option>
+      <option value="Air 2D">Air 2D – Diesel – 4.4 ml/100 pulses</option>
+      <option value="Air 4D">Air 4D – Diesel – 6.8 ml/100 pulses</option>
+      <option value="Air 8D">Air 8D – Diesel – 6.8 ml/100 pulses</option>
+      <option value="Air 9D">Air 9D – Diesel – 6.8 ml/100 pulses</option>
+      <option value="Flow 5D">Flow 5D – Diesel – 4.4 ml/100 pulses</option>
+      <option value="Flow 5B">Flow 5B – Gasoline – 4.4 ml/100 pulses</option>
+      <option value="Flow 14D">Flow 14D – Diesel – 6.8 ml/100 pulses</option>
     </select>
   </div>
   <div class="form-row">
@@ -65,10 +71,13 @@
     <dt>Name <span class="property-type">string</span></dt>
     <dd>Label displayed for this configuration node.</dd>
 
-    <dt>Heater type <span class="property-type">2D | 4D</span></dt>
+    <dt>Heater type <span class="property-type">string</span></dt>
     <dd>
-      Selects the heater model. It determines the fuel volume delivered
-      per pump pulse (2D: 4.4 ml, 4D: 6.8 ml).
+      Heater model, one of <code>Air 2D</code>, <code>Air 4D</code>,
+      <code>Air 8D</code>, <code>Air 9D</code>, <code>Flow 5D</code>,
+      <code>Flow 5B</code>, <code>Flow 14D</code>. It determines the fuel
+      volume delivered per 100 pump pulses (4.4 or 6.8 ml), used to compute
+      <code>consumption_Lh</code>. Required.
     </dd>
 
     <dt>Serial port <span class="property-type">string</span></dt>
