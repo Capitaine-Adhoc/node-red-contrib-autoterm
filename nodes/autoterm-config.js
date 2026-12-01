@@ -4,7 +4,8 @@
 const EventEmitter = require("events");
 const { SerialPort } = require("serialport");
 const { parseProxyLine, parseHex } = require("../lib/frame");
-const { PUMPS, DEFAULT_PUMP } = require("../lib/pumps");
+const { PUMPS } = require("../lib/decoders");
+
 
 const MIN_RETRY_DELAY_MS = 250;
 const DEFAULT_BAUD_RATE = 115200;
@@ -19,7 +20,12 @@ module.exports = function (RED) {
     // --- Parameters --------------------------------------------------------
     this.portPath = config.port || "";
     this.baudRate = Number(config.baudRate) || DEFAULT_BAUD_RATE;
-    this.heaterType = PUMPS.has(config.heaterType) ? config.heaterType : DEFAULT_PUMP;
+    this.heaterType = config.heaterType;
+    if (!Object.prototype.hasOwnProperty.call(PUMPS, this.heaterType)) {
+      this.error(`heaterType must be one of: ${Object.keys(PUMPS).join(", ")}`);
+      return;
+    }
+
     this.retryDelay = Math.max(
       MIN_RETRY_DELAY_MS,
       Number(config.retryDelay) || DEFAULT_RETRY_DELAY_MS

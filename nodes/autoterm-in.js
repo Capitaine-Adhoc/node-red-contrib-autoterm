@@ -104,14 +104,17 @@ module.exports = function (RED) {
         const fault = decodeError(payload.error_code);
         if (fault) msg.error = fault;
 
-        if (payload.consumption_Lh !== undefined) {
-          msg.conso_l_h = payload.consumption_Lh;
-        }
         msg.state = stateTable(payload.state);
       }
-
       node.send(msg);
     }
+
+          if (f.cmd === CMD.STATUS && !isRequest) {
+        const fault = decodeError(payload.error_code);
+        if (fault) msg.error = fault;
+
+        msg.state = stateTable(payload.state);
+      }
 
     // Proxy events (errors, unknown lines, "PROXY READY")
     function handleProxyEvent(p) {
