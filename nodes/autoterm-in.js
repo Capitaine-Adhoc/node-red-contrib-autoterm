@@ -106,15 +106,9 @@ module.exports = function (RED) {
 
         msg.state = stateTable(payload.state);
       }
+      
       node.send(msg);
     }
-
-          if (f.cmd === CMD.STATUS && !isRequest) {
-        const fault = decodeError(payload.error_code);
-        if (fault) msg.error = fault;
-
-        msg.state = stateTable(payload.state);
-      }
 
     // Proxy events (errors, unknown lines, "PROXY READY")
     function handleProxyEvent(p) {
