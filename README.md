@@ -353,18 +353,18 @@ Send these objects to **autoterm-command** in `msg.payload` (object or JSON stri
 | `start` / `set` | `mode`, `thermostat`, `power`, `vent` | Start, or update a running heater |
 | `report` | – | Read the heater EEPROM (4 pages, 150 ms apart) |
 
-### Parameters of `start` / `set`
+### 📝 Parameters of `start` / `set`
 
 All four fields are **required**; no default value is applied.
 
 | Field | Type | Range | Notes |
 |---|---|---|---|
-| `mode` | integer | 1-4 | `2` = panel temperature (thermostat), `4` = power. Modes 1 and 3 are not tested |
+| `mode` | integer | 1-4 | `1` = Heater temperature (thermostat), `2` = Panel temperature (thermostat), `3` = Air temperature (thermostat), `4` = Power |
 | `thermostat` | integer | 0-40 | Target temperature in °C, ignored by the heater in mode 4 |
-| `power` | integer | 0-9 | Power level, ignored by the heater in mode 2 |
+| `power` | integer | 0-9 | Power level, ignored by the heater in mode 1,2 and 3 |
 | `vent` | boolean | – | When thermostat is reached keep circulation vent  `true` = on, `false` = off |
 
-### Examples
+### Examples of commands
 
 ```json
 {"action":"start","mode":2,"thermostat":20,"power":5,"vent":true}
