@@ -118,7 +118,7 @@ npm install node-red-contrib-autoterm
 > Pumps model can deliver 4.4 or 6.8ml per 100 pulses. `msg.payload.consumption_Lh` (litres per hour) is computed from the measured pump frequency
 > consumption_Lh = pump_actual_Hz × (ml_per_100_pulses / 100) × 3600 / 1000
 > This is an **estimate** derived from the pulse rate, not a real measurement
-```
+
 </details>
 
 <details>
