@@ -66,41 +66,77 @@ flowchart LR
 > [!CAUTION]
 > Check voltage levels, common ground, wiring and the original heater documentation before connecting. Never connect logic pins directly to an incompatible bus.
 
----
-
 ## 🪢 Nodes
 
 | Node | Role | Details |
 |---|---|---|
-| **autoterm-serial** | Shared config | Serial path, line parser, reconnect loop, serialized writes. `BUSY` retries the command (default 3), then rejects |
-| **autoterm-in** | Receive | Valid CRC-OK frames, optional source/command filter. Includes fuel estimate and mapped state |
-| **autoterm-command** | Send command | Takes `{action, ...}` and builds the frame |
+| **autoterm-config** | Shared config | Serial path, baud rate, heater model, reconnect loop, serialized writes. `BUSY` retries the command (default 3), then rejects |
+| **autoterm-in** | Receive | Valid CRC-OK frames, optional source/command filter, decoded payload |
+| **autoterm-command** | Send command | Takes `{action, ...}` (object or JSON string) or a raw hex frame, and builds the frame |
 
-**Output of `autoterm-in`:**
+### Configuration
+
+| Field | Description |
+|---|---|
+| Serial path | `/dev/ttyUSB0` or a Windows `COM` port |
+| Baud rate | `115200` (USB link to the Arduino proxy) |
+| Heater model | Required to compute `consumption_Lh`: `Air 2D`, `Air 4D`, `Air 8D`, `Air 9D`, `Flow 5D`, `Flow 5B`, `Flow 14D` |
+
+Models other than Air 2D and Air 4D are not tested.
+
+### Output of `autoterm-in`
 
 | Property | Content |
 |---|---|
+| `msg.topic` | See [Topics](#️-topics) |
 | `msg.payload` | Decoded object |
 | `msg.frame` | Byte array |
-| `msg.source` / `msg.cmd` / `msg.type` | Frame metadata |
+| `msg.source` | `C` (controller) or `H` (heater) |
+| `msg.cmd` / `msg.type` / `msg.device` | Frame metadata |
 | `msg.raw` | Raw proxy line |
+| `msg.state` | Status only: Victron-style values (`/GenericInput/0/Value`, `/GenericInput/0/Status`) |
+| `msg.error` | Status only: readable fault message, present only when an error code is set |
 
----
+### Fuel consumption
+
+`msg.payload.consumption_Lh` (litres per hour) is computed from the measured pump frequency:
+
+```
+consumption_Lh = pump_actual_Hz × (ml_per_100_pulses / 100) × 3600 / 1000
+```
+
+| Model | Fuel | ml / 100 pulses |
+|---|---|---|
+| Air 2D | Diesel | 4.4 |
+| Air 4D | Diesel | 6.8 |
+| Air 8D | Diesel | 6.8 |
+| Air 9D | Diesel | 6.8 |
+| Flow 5D | Diesel | 4.4 |
+| Flow 5B | Gasoline | 4.4 |
+| Flow 14D | Diesel | 6.8 |
+
+This is an **estimate** derived from the pulse rate, not a measurement. No heater model is assumed: without one configured, decoding of status and diagnostic frames fails with an explicit error.
+
+* * *
 
 ## 🏷️ Topics
 
 | Topic | Content |
 |---|---|
-| `autoterm/status` | Heater status (state, fuel estimate) |
-| `autoterm/temp` | Temperature |
-| `autoterm/settings` | Settings |
-| `autoterm/version` | Version |
+| `autoterm/status` | Heater status (state, temperatures, fan, pump, `consumption_Lh`) |
+| `autoterm/temp` | Panel temperature |
+| `autoterm/settings` | Settings (mode, thermostat, ventilation, power) |
+| `autoterm/version` | Firmware version |
 | `autoterm/diagnostic` | Diagnostics |
-| `autoterm/report` | EEPROM report |
+| `autoterm/report` | Full EEPROM report (assembled from the 4 pages) |
+| `autoterm/request` | Panel read requests (only if the option is checked) |
+| `autoterm/unknown` | Frames with an unrecognized command |
 
----
+* * *
 
 ## 🧩 Commands
+
+Send these objects to **autoterm-command** in `msg.payload` (object or JSON string).
 
 | Action | Parameters | Description |
 |---|---|---|
@@ -109,22 +145,33 @@ flowchart LR
 | `status` | – | Request status |
 | `getsettings` | – | Read settings |
 | `version` | – | Read version |
-| `diag` | `enable / disable` | Toggle diagnostics |
-| `fan` | `level` | Set fan level |
-| `start` / `set` | `mode`, `setpoint`, `fan`, `power` | Start or update |
-| `report` | – | Read the heater EEPROM pages |
+| `diag` | `enable` (boolean) | Toggle diagnostics |
+| `fan` | `power` (0-9) | Cold ventilation at a given power |
+| `start` / `set` | `mode`, `thermostat`, `power`, `vent` | Start, or update a running heater |
+| `report` | – | Read the heater EEPROM (4 pages, 150 ms apart) |
 
-**Examples of commands :**
+### Parameters of `start` / `set`
 
-```sh
-{"action":"start","mode":2,"thermostat":20,"vent":2,"power":5}
-{"action":"set","mode":2,"thermostat":20,"vent":2,"power":5}
+All four fields are **required**; no default value is applied.
 
-{"action":"start","mode":4,"thermostat":16,"vent":1,"power":3}
-{"action":"set","mode":4,"thermostat":16,"vent":1,"power":3}
+| Field | Type | Range | Notes |
+|---|---|---|---|
+| `mode` | integer | 1-4 | `2` = panel temperature (thermostat), `4` = power. Modes 1 and 3 are not tested |
+| `thermostat` | integer | 0-40 | Target temperature in °C, ignored by the heater in mode 4 |
+| `power` | integer | 0-9 | Power level, ignored by the heater in mode 2 |
+| `vent` | boolean | – | `true` = ventilation on, `false` = off |
 
-{"action":"fan","powerlevel":1}
-{"action":"fan","powerlevel":9}
+### Examples
+
+```json
+{"action":"start","mode":2,"thermostat":20,"power":5,"vent":true}
+{"action":"set","mode":2,"thermostat":20,"power":5,"vent":true}
+
+{"action":"start","mode":4,"thermostat":16,"power":3,"vent":false}
+{"action":"set","mode":4,"thermostat":16,"power":3,"vent":false}
+
+{"action":"fan","power":1}
+{"action":"fan","power":9}
 
 {"action":"diag","enable":true}
 {"action":"diag","enable":false}
@@ -133,8 +180,13 @@ flowchart LR
 {"action":"version"}
 
 {"action":"stop"}
-
 ```
+
+A raw hex frame (string or Buffer), e.g. `AA 03 00 00 0F 58 7C`, is also accepted as payload.
+
+### Errors
+
+An invalid command (missing field, out-of-range value, unknown action) is reported with `node.error` and nothing is sent. Example: `vent must be a boolean`.
 
 ---
 
@@ -178,13 +230,17 @@ const { TOPICS } = require('node-red-contrib-autoterm/lib/decoders');
 
 ---
 
-## 🧪 Development
+## 🧪 Tests
 
-```sh
-npm ci
+```
+npm install
 npm test
 ```
----
+
+| File | Covers |
+|---|---|
+| `test/lib_spec.js` | CRC, frames, proxy lines, decoders, consumption, command encoding and validation |
+| `test/nodes_spec.js` | `autoterm-in` routing, `autoterm-command` sending |
 
 ## 📄 License
 
