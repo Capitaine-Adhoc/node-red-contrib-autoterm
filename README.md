@@ -328,10 +328,15 @@ npm install node-red-contrib-autoterm
 > Helpful informations, such as **"total_work": "819h 47m"**, can be found in the report topic
 
 > [!IMPORTANT]
-> Pumps model can deliver 4.4 or 6.8ml per 100 pulses. `msg.payload.consumption_Lh` (litres per hour) is computed from the measured pump frequency
-> consumption_Lh = pump_actual_Hz × (ml_per_100_pulses / 100) × 3600 / 1000
-> This is an **estimate** derived from the pulse rate, not a real measurement
-
+> **Pump flow rate:** Depending on the pump model, it delivers either **4.4 mL** or **6.8 mL per 100 pulses**.
+>
+> `msg.payload.consumption_Lh` (litres per hour) is estimated from the measured pump frequency:
+>
+> ```text
+> consumption_Lh = pump_actual_Hz × (mL_per_100_pulses / 100) × 3600 / 1000
+> ```
+>
+> This value is an **estimate based on the pulse rate**, not a direct measurement.
 ### Input of `autoterm-command`
 
 Send these objects to **autoterm-command** in `msg.payload` (object or JSON string).
