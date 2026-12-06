@@ -16,7 +16,8 @@ Node-RED nodes to **monitor and control Autoterm heaters** through an USB proxy 
 > [!WARNING]
 > The protocol interpretation comes from **reverse engineering and community efforts**. it is not an official specification. Unrecognized bytes, fields and commands remain raw/unknown rather than being given guessed meanings.
 
-* * *
+---
+
 ## 🚀 Installation
 
 In your Node-RED user directory:
@@ -31,7 +32,8 @@ npm install node-red-contrib-autoterm
 | 2️ | Set the serial path (`/dev/ttyUSB0` or a Windows `COM` port). baud rate defaults to `115200` |
 | 3️ | Import `examples/basic-flow.json` and update the serial port (Optionnal) |
 
-* * *
+---
+
 ## 🪢 Nodes
 
 | Node | Role | Details |
