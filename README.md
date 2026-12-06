@@ -7,7 +7,7 @@
 
 ## 📋 Description
 
-Node-RED nodes to **monitor and control Autoterm heaters** through an USB serial proxy between heater and command.
+Node-RED nodes to **monitor and control Autoterm heaters** through an USB proxy between heater and controller.
 
 - Decode live frames: status, temperature, settings, version, diagnostics, reports
 - Send commands: start, stop, power, fan, temperature, report etc..
@@ -85,11 +85,9 @@ npm install node-red-contrib-autoterm
 ### Examples of output
 
 <details>
-
 <summary>Topic : autoterm/status - (0x0F)</summary>
 
 ### autoterm/status - (0x0F)
-
 ```
 {
   "state_code": 4,
@@ -114,15 +112,12 @@ npm install node-red-contrib-autoterm
   "raw_payload": "03 00 00 0c 7f 00 81 01 90 04 00 30 30 00 57 00 57 00 63"
 }
 ```
-
 </details>
 
 <details>
-
 <summary>Topic : autoterm/settings - (0x02)</summary>
 
 ### autoterm/settings - (0x02)
-
 ```
 {
   "use_work_time_raw": 255,
@@ -136,21 +131,195 @@ npm install node-red-contrib-autoterm
   "raw_payload": "ff ff 02 12 02 01"
 }
 ```
-
 </details>
 
 <details>
-
 <summary>Topic : autoterm/temp - (0x11)</summary>
 
 ### autoterm/temp - (0x11)
-
 ```
 {
   "panel_temp_C": 17
 }
 ```
+</details>
 
+<details>
+<summary>Topic : autoterm/version - (0x06)</summary>
+
+### autoterm/version - (0x06)
+```
+{
+  "version": "2.1.7.3",
+  "blackbox_version": 3,
+  "raw_payload": "02 01 07 03 03"
+}
+```
+
+</details>
+
+<details>
+<summary>Topic : autoterm/diagnostic - (0x01)</summary>
+
+### autoterm/diagnostic - (0x01)
+```
+{
+  "status1": 3,
+  "status2": 4,
+  "counter_s": 20867,
+  "fan_setpoint_rpm": 3000,
+  "fan_actual_rpm": 3000,
+  "pump_Hz": 0,
+  "consumption_Lh": 0,
+  "body_temp_C": 102,
+  "external_temp_C": null,
+  "internal_temp_C": 13,
+  "voltage_V": 12.9,
+  "raw_payload": "03 04 00 51 83 00 0d 2b 00 00 4c 32 32 00 00 00 00 00 01 77 ff ff f9 ff 7f 0d 00 81 00 4b 02 65 03 2a 03 ff 02 4a 01 f8 00 a4 03 ff ff ff ff ff 00 00 20 00 00 02 12 00 00 00 02 00 01 2f 01 61 00 55 2d 8b 63 ff 02 12"
+}
+```
+</details>
+
+<details>
+<summary>Topic : autoterm/report - (0x0B)</summary>
+
+### autoterm/report - (0x0B)
+```
+{
+  "code": 6266,
+  "series": 19248,
+  "total_starts": 664,
+  "starts_without_faults": 296,
+  "starts_with_faults": 31,
+  "first_attempt": 235,
+  "second_attempt": 3,
+  "no_ignition": 20,
+  "break_power_supply": 0,
+  "total_work_s": 2951236,
+  "total_work": "819h 47m",
+  "ventilation_s": 1090306,
+  "ventilation": "302h 51m",
+  "power_s": [
+    531422,
+    294564,
+    203622,
+    82897,
+    48131,
+    38829,
+    30264,
+    28951,
+    80199,
+    156317
+  ],
+  "power_times": [
+    "147h 37m",
+    "81h 49m",
+    "56h 33m",
+    "23h 1m",
+    "13h 22m",
+    "10h 47m",
+    "8h 24m",
+    "8h 2m",
+    "22h 16m",
+    "43h 25m"
+  ],
+  "last_fault_column": 4,
+  "faults": [
+    {
+      "code": 30,
+      "repetitions": 3,
+      "stage": 3,
+      "mode": 0,
+      "total_work_time_s": 590,
+      "mode_work_time_s": 282,
+      "voltage_V": 12.891,
+      "frame_temp": 426,
+      "panel_temp": 17,
+      "external_temp": 127,
+      "board_temp": 15,
+      "launch_attempts": 1,
+      "flame_breaks": 0,
+      "flame_break_border": 357,
+      "setpoint_temp": 20,
+      "defined_power": 3,
+      "current_power": 13,
+      "ventilation_allowed": 2,
+      "ventilation_mode_number": 0,
+      "work_by_sensor": 2,
+      "last_line": 97
+    },
+    {
+      "code": 17,
+      "repetitions": 2,
+      "stage": 2,
+      "mode": 0,
+      "total_work_time_s": 9,
+      "mode_work_time_s": 2,
+      "voltage_V": 13.125,
+      "frame_temp": 299,
+      "panel_temp": 16,
+      "external_temp": 127,
+      "board_temp": 22,
+      "launch_attempts": 0,
+      "flame_breaks": 0,
+      "flame_break_border": 0,
+      "setpoint_temp": 20,
+      "defined_power": 3,
+      "current_power": 0,
+      "ventilation_allowed": 2,
+      "ventilation_mode_number": 0,
+      "work_by_sensor": 2,
+      "last_line": 98
+    },
+    {
+      "code": 13,
+      "repetitions": 1,
+      "stage": 2,
+      "mode": 3,
+      "total_work_time_s": 1053,
+      "mode_work_time_s": 131,
+      "voltage_V": 11.662,
+      "frame_temp": 320,
+      "panel_temp": 14,
+      "external_temp": 127,
+      "board_temp": 14,
+      "launch_attempts": 3,
+      "flame_breaks": 1,
+      "flame_break_border": 314,
+      "setpoint_temp": 16,
+      "defined_power": 2,
+      "current_power": 13,
+      "ventilation_allowed": 2,
+      "ventilation_mode_number": 0,
+      "work_by_sensor": 2,
+      "last_line": 97
+    },
+    {
+      "code": 30,
+      "repetitions": 1,
+      "stage": 3,
+      "mode": 5,
+      "total_work_time_s": 5897,
+      "mode_work_time_s": 1538,
+      "voltage_V": 12.785,
+      "frame_temp": 283,
+      "panel_temp": 18,
+      "external_temp": 127,
+      "board_temp": 8,
+      "launch_attempts": 1,
+      "flame_breaks": 0,
+      "flame_break_border": 339,
+      "setpoint_temp": 18,
+      "defined_power": 9,
+      "current_power": 38,
+      "ventilation_allowed": 1,
+      "ventilation_mode_number": 1,
+      "work_by_sensor": 2,
+      "last_line": 98
+    }
+  ]
+}
+```
 </details>
 
 
