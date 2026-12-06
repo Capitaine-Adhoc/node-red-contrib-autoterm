@@ -428,7 +428,7 @@ AA | device | payload_len | type | cmd_id | payload... | CRC_hi | CRC_lo
 - UART connection between the heater and the Arduino.
 - Electrical wiring and signal-level adaptation appropriate for your setup.
 
-<!-- ```mermaid
+```mermaid
 flowchart LR
     CMD["Autoterm Controller"] -->|"UART 9600 baud<br/>TX → RX1 (19)"| MEGA["Arduino Mega 2560<br/><br/>Transparent relay<br/>byte by byte"]
     MEGA -->|"UART 9600 baud<br/>TX1 (18) → RX"| CMD
@@ -448,7 +448,7 @@ flowchart LR
         RX --> MON
         INJ -->|"Validated frame"| RELAY
     end
-``` -->
+```
 
 Must respect respect specifications below:
 
