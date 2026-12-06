@@ -16,8 +16,7 @@ Node-RED nodes to **monitor and control Autoterm heaters** through an USB proxy 
 > [!WARNING]
 > The protocol interpretation comes from **reverse engineering and community efforts**. it is not an official specification. Unrecognized bytes, fields and commands remain raw/unknown rather than being given guessed meanings.
 
----
-
+* * *
 ## 🚀 Installation
 
 In your Node-RED user directory:
@@ -32,8 +31,7 @@ npm install node-red-contrib-autoterm
 | 2️ | Set the serial path (`/dev/ttyUSB0` or a Windows `COM` port). baud rate defaults to `115200` |
 | 3️ | Import `examples/basic-flow.json` and update the serial port (Optionnal) |
 
----
-
+* * *
 ## 🪢 Nodes
 
 | Node | Role | Details |
@@ -42,6 +40,7 @@ npm install node-red-contrib-autoterm
 | **autoterm-in** | Receive | Valid CRC-OK frames, optional source/command filter, decoded payload |
 | **autoterm-command** | Send command | Takes `{action, ...}` (object or JSON string) or a raw hex frame, and builds the frame |
 
+* * *
 ### Configuration
 
 | Field | Description |
@@ -53,6 +52,7 @@ npm install node-red-contrib-autoterm
 > [!IMPORTANT]
 > Models other than the Air 2D and Air 4D have not been tested yet. However, any help testing and improving support for other models is welcome.
 
+* * *
 ### Output of `autoterm-in`
 
 | Property | Content |
@@ -66,7 +66,7 @@ npm install node-red-contrib-autoterm
 | `msg.state` | Status only: Victron-style values (`/GenericInput/0/Value`, `/GenericInput/0/Status`) |
 | `msg.error` | Status only: readable fault message, present only when an error code is set |
 
-
+* * *
 ## 🏷️ Topics
 
 | Topic | Content |
@@ -81,7 +81,6 @@ npm install node-red-contrib-autoterm
 | `autoterm/unknown` | Frames with an unrecognized command |
 
 * * *
-
 ### Examples of output
 
 <details>
