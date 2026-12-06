@@ -113,6 +113,12 @@ npm install node-red-contrib-autoterm
   "raw_payload": "03 00 00 0c 7f 00 81 01 90 04 00 30 30 00 57 00 57 00 63"
 }
 ```
+---
+> [!IMPORTANT]
+> Pumps model can deliver 4.4 or 6.8ml per 100 pulses. `msg.payload.consumption_Lh` (litres per hour) is computed from the measured pump frequency
+> consumption_Lh = pump_actual_Hz × (ml_per_100_pulses / 100) × 3600 / 1000
+> This is an **estimate** derived from the pulse rate, not a real measurement
+```
 </details>
 
 <details>
@@ -377,27 +383,6 @@ All four fields are **required**; no default value is applied.
 ```
 
 A raw hex frame (string or Buffer), e.g. `AA 03 00 00 0F 58 7C`, is also accepted as payload.
-
-### Fuel consumption
-
-`msg.payload.consumption_Lh` (litres per hour) is computed from the measured pump frequency:
-
-```
-consumption_Lh = pump_actual_Hz × (ml_per_100_pulses / 100) × 3600 / 1000
-```
-
-| Model | Fuel | ml / 100 pulses |
-|---|---|---|
-| Air 2D | Diesel | 4.4 |
-| Air 4D | Diesel | 6.8 |
-| Air 8D | Diesel | 6.8 |
-| Air 9D | Diesel | 6.8 |
-| Flow 5D | Diesel | 4.4 |
-| Flow 5B | Gasoline | 4.4 |
-| Flow 14D | Diesel | 6.8 |
-
-> [!NOTE]
-> This is an **estimate** derived from the pulse rate, not a real measurement
 
 ## 🔥 Autoterm protocol
 
