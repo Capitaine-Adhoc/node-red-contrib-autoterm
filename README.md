@@ -59,7 +59,7 @@ npm install node-red-contrib-autoterm
 
 | Property | Content |
 |---|---|
-| `msg.topic` | See [Topics](#️-topics) |
+| `msg.topic` | See [Topics](#️-topics) below |
 | `msg.payload` | Decoded object |
 | `msg.frame` | Byte array |
 | `msg.source` | `C` (controller) or `H` (heater) |
@@ -74,12 +74,12 @@ npm install node-red-contrib-autoterm
 | Topic | Content |
 |---|---|
 | `autoterm/status` | Heater status (state, temperatures, fan, pump, `consumption_Lh`) |
-| `autoterm/temp` | Panel temperature |
+| `autoterm/temp` | Temperature from controller |
 | `autoterm/settings` | Settings (mode, thermostat, ventilation, power) |
 | `autoterm/version` | Firmware version |
 | `autoterm/diagnostic` | Diagnostics |
-| `autoterm/report` | Full EEPROM report (assembled from the 4 pages) |
-| `autoterm/request` | Panel read requests (only if the option is checked) |
+| `autoterm/report` | Full report EEPROM (assembled from the 4 pages) |
+| `autoterm/request` | Controller read/requests (only if the option is checked) |
 | `autoterm/unknown` | Frames with an unrecognized command |
 
 
@@ -88,7 +88,7 @@ npm install node-red-contrib-autoterm
 <details>
 <summary>Topic : autoterm/status - (0x0F)</summary>
 
-#### autoterm/status - (0x0F)
+#### `autoterm/status` - (0x0F)
 ```
 {
   "state_code": 4,
@@ -118,7 +118,7 @@ npm install node-red-contrib-autoterm
 <details>
 <summary>Topic : autoterm/settings - (0x02)</summary>
 
-#### autoterm/settings - (0x02)
+#### `autoterm/settings` - (0x02)
 ```
 {
   "use_work_time_raw": 255,
@@ -137,7 +137,7 @@ npm install node-red-contrib-autoterm
 <details>
 <summary>Topic : autoterm/temp - (0x11)</summary>
 
-#### autoterm/temp - (0x11)
+#### `autoterm/temp` - (0x11)
 ```
 {
   "panel_temp_C": 17
@@ -148,7 +148,7 @@ npm install node-red-contrib-autoterm
 <details>
 <summary>Topic : autoterm/version - (0x06)</summary>
 
-#### autoterm/version - (0x06)
+#### `autoterm/version` - (0x06)
 ```
 {
   "version": "2.1.7.3",
@@ -162,7 +162,7 @@ npm install node-red-contrib-autoterm
 <details>
 <summary>Topic : autoterm/diagnostic - (0x01)</summary>
 
-#### autoterm/diagnostic - (0x01)
+#### `autoterm/diagnostic` - (0x01)
 ```
 {
   "status1": 3,
@@ -184,7 +184,7 @@ npm install node-red-contrib-autoterm
 <details>
 <summary>Topic : autoterm/report - (0x0B)</summary>
 
-#### autoterm/report - (0x0B)
+#### `autoterm/report` - (0x0B)
 ```
 {
   "code": 6266,
