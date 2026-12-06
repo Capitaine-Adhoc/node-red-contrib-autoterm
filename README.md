@@ -32,9 +32,6 @@ npm install node-red-contrib-autoterm
 | 2️ | Set the serial path (`/dev/ttyUSB0` or a Windows `COM` port). baud rate defaults to `115200` |
 | 3️ | Import `examples/basic-flow.json` and update the serial port (Optionnal) |
 
-> [!NOTE]
-> The config node opens the port and reconnects automatically.
-
 ---
 
 ## 🪢 Nodes
@@ -54,7 +51,7 @@ npm install node-red-contrib-autoterm
 | Heater model | Required to compute `consumption_Lh`: `Air 2D`, `Air 4D`, `Air 8D`, `Air 9D`, `Flow 5D`, `Flow 5B`, `Flow 14D` |
 
 > [!IMPORTANT]
-> Models other than Air 2D and Air 4D are not tested.. But your help do test and improve other models support is welcome.
+> Models other than the Air 2D and Air 4D have not been tested yet. However, any help testing and improving support for other models is welcome.
 
 ### Output of `autoterm-in`
 
@@ -69,6 +66,79 @@ npm install node-red-contrib-autoterm
 | `msg.state` | Status only: Victron-style values (`/GenericInput/0/Value`, `/GenericInput/0/Status`) |
 | `msg.error` | Status only: readable fault message, present only when an error code is set |
 
+
+## 🏷️ Topics
+
+| Topic | Content |
+|---|---|
+| `autoterm/status` | Heater status (state, temperatures, fan, pump, `consumption_Lh`) |
+| `autoterm/temp` | Panel temperature |
+| `autoterm/settings` | Settings (mode, thermostat, ventilation, power) |
+| `autoterm/version` | Firmware version |
+| `autoterm/diagnostic` | Diagnostics |
+| `autoterm/report` | Full EEPROM report (assembled from the 4 pages) |
+| `autoterm/request` | Panel read requests (only if the option is checked) |
+| `autoterm/unknown` | Frames with an unrecognized command |
+
+* * *
+
+### Examples of topics output
+
+<details>
+
+<summary>Topic : autoterm/status - (0x0F)</summary>
+
+### autoterm/status - (0x0F)
+
+```
+{
+  "state_code": 4,
+  "state": "Running",
+  "sub_state_code": 768,
+  "sub_state": "Heating",
+  "error_code": 0,
+  "error_message": null,
+  "voltage_V": 12.9,
+  "internal_temp_C": 12,
+  "external_temp_C": null,
+  "body_temp_C": 127,
+  "fan_setpoint_rpm": 2880,
+  "fan_actual_rpm": 2880,
+  "pump_setpoint_Hz": 0.87,
+  "pump_actual_Hz": 0.87,
+  "consumption_Lh": 0.138,
+  "unknown_5": 0,
+  "unknown_10": 0,
+  "unknown_17": 0,
+  "unknown_18": 99,
+  "raw_payload": "03 00 00 0c 7f 00 81 01 90 04 00 30 30 00 57 00 57 00 63"
+}
+```
+
+</details>
+
+
+#### autoterm/status
+
+```
+{
+  "use_work_time_raw": 255,
+  "timer_active": false,
+  "work_time_min": 255,
+  "mode_code": 2,
+  "mode": "Panel temperature",
+  "thermostat_setpoint_C": 18,
+  "ventilation": "Off",
+  "power": 1,
+  "raw_payload": "ff ff 02 12 02 01"
+}
+```
+
+```
+{
+  "panel_temp_C": 17
+}
+```
 ### Fuel consumption
 
 `msg.payload.consumption_Lh` (litres per hour) is computed from the measured pump frequency:
@@ -92,20 +162,6 @@ consumption_Lh = pump_actual_Hz × (ml_per_100_pulses / 100) × 3600 / 1000
 
 * * *
 
-## 🏷️ Topics
-
-| Topic | Content |
-|---|---|
-| `autoterm/status` | Heater status (state, temperatures, fan, pump, `consumption_Lh`) |
-| `autoterm/temp` | Panel temperature |
-| `autoterm/settings` | Settings (mode, thermostat, ventilation, power) |
-| `autoterm/version` | Firmware version |
-| `autoterm/diagnostic` | Diagnostics |
-| `autoterm/report` | Full EEPROM report (assembled from the 4 pages) |
-| `autoterm/request` | Panel read requests (only if the option is checked) |
-| `autoterm/unknown` | Frames with an unrecognized command |
-
-* * *
 
 ## 🧩 Commands
 
