@@ -424,8 +424,8 @@ AA | device | payload_len | type | cmd_id | payload... | CRC_hi | CRC_lo
 ## 📟 Hardware 
 
 - Arduino Mega 2560 or compatible board with `Serial1` and `Serial2`.
-- UART connection between the controller and the Arduino.
-- UART connection between the heater and the Arduino.
+- UART serial (TE 282090-1 connector) between the controller and the Arduino.
+- UART serial (TE 282108-1 connector) between the heater and the Arduino.
 - Electrical wiring and signal-level adaptation appropriate for your setup.
 
 ```mermaid
