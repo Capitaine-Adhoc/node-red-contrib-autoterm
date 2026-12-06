@@ -14,7 +14,7 @@ Node-RED nodes to **monitor and control Autoterm heaters** through an USB proxy 
 - Pure-JavaScript library (CRC, frames, commands, decoders) reusable outside Node-RED
 
 > [!WARNING]
-> The protocol interpretation comes from **reverse engineering and community efforts**. it is not an official specification. Unrecognized bytes, fields and commands remain raw/unknown rather than being given guessed meanings.
+> The protocol interpretation comes from **reverse engineering and community efforts**. it is not an official specification. Unrecognized bytes, fields and commands remain raw/unknown rather than being given guessed meanings
 
 ---
 
@@ -42,7 +42,7 @@ npm install node-red-contrib-autoterm
 | Heater model | Required to compute `consumption_Lh`: `Air 2D`, `Air 4D`, `Air 8D`, `Air 9D`, `Flow 5D`, `Flow 5B`, `Flow 14D` |
 
 > [!IMPORTANT]
-> Models other than the Air 2D and Air 4D have not been tested yet. However, any help testing and improving support for other models is welcome.
+> Models other than the Air 2D and Air 4D have not been tested yet. However, any help testing and improving support for other models is welcome
 
 ---
 
@@ -325,33 +325,10 @@ npm install node-red-contrib-autoterm
 
 *** 
 > [!TIP]
-> Helpful information, such as **"total_work": "819h 47m"**, can be found in the report topic.
-
-### Fuel consumption
-
-`msg.payload.consumption_Lh` (litres per hour) is computed from the measured pump frequency:
-
-```
-consumption_Lh = pump_actual_Hz × (ml_per_100_pulses / 100) × 3600 / 1000
-```
-
-| Model | Fuel | ml / 100 pulses |
-|---|---|---|
-| Air 2D | Diesel | 4.4 |
-| Air 4D | Diesel | 6.8 |
-| Air 8D | Diesel | 6.8 |
-| Air 9D | Diesel | 6.8 |
-| Flow 5D | Diesel | 4.4 |
-| Flow 5B | Gasoline | 4.4 |
-| Flow 14D | Diesel | 6.8 |
-
-> [!NOTE]
-> This is an **estimate** derived from the pulse rate, not a real measurement.
-
-* * *
+> Helpful informations, such as **"total_work": "819h 47m"**, can be found in the report topic
 
 
-## 🧩 Commands
+### Input of `autoterm-command`
 
 Send these objects to **autoterm-command** in `msg.payload` (object or JSON string).
 
@@ -382,9 +359,9 @@ All four fields are **required**; no default value is applied.
 
 ```json
 {"action":"start","mode":2,"thermostat":20,"power":5,"vent":true}
-{"action":"set","mode":2,"thermostat":20,"power":5,"vent":true}
+{"action":"set","mode":2,"thermostat":20,"power":5,"vent":false}
 
-{"action":"start","mode":4,"thermostat":16,"power":3,"vent":false}
+{"action":"start","mode":4,"thermostat":16,"power":3,"vent":true}
 {"action":"set","mode":4,"thermostat":16,"power":3,"vent":false}
 
 {"action":"fan","power":1}
@@ -401,13 +378,28 @@ All four fields are **required**; no default value is applied.
 
 A raw hex frame (string or Buffer), e.g. `AA 03 00 00 0F 58 7C`, is also accepted as payload.
 
-### Errors
+### Fuel consumption
 
-An invalid command (missing field, out-of-range value, unknown action) is reported with `node.error` and nothing is sent. Example: `vent must be a boolean`.
+`msg.payload.consumption_Lh` (litres per hour) is computed from the measured pump frequency:
 
----
+```
+consumption_Lh = pump_actual_Hz × (ml_per_100_pulses / 100) × 3600 / 1000
+```
 
-## 🔍 Protocol
+| Model | Fuel | ml / 100 pulses |
+|---|---|---|
+| Air 2D | Diesel | 4.4 |
+| Air 4D | Diesel | 6.8 |
+| Air 8D | Diesel | 6.8 |
+| Air 9D | Diesel | 6.8 |
+| Flow 5D | Diesel | 4.4 |
+| Flow 5B | Gasoline | 4.4 |
+| Flow 14D | Diesel | 6.8 |
+
+> [!NOTE]
+> This is an **estimate** derived from the pulse rate, not a real measurement
+
+## 🔥 Autoterm protocol
 
 | Item | Value |
 |---|---|
@@ -431,8 +423,34 @@ AA | device | payload_len | type | cmd_id | payload... | CRC_hi | CRC_lo
 
 ## 🔌 Hardware 
 
-The detail to build an USB proxy board can be found in this dedicated repository : [Capitaine-Adhoc/AutotermProxy](https://github.com/Capitaine-Adhoc/AutotermProxy)
-USB proxy board must respect thoses specifications :
+- Arduino Mega 2560 or compatible board with `Serial1` and `Serial2`.
+- UART connection between the controller and the Arduino.
+- UART connection between the heater and the Arduino.
+- Electrical wiring and signal-level adaptation appropriate for your setup.
+
+<!-- ```mermaid
+flowchart LR
+    CMD["Autoterm Controller"] -->|"UART 9600 baud<br/>TX → RX1 (19)"| MEGA["Arduino Mega 2560<br/><br/>Transparent relay<br/>byte by byte"]
+    MEGA -->|"UART 9600 baud<br/>TX1 (18) → RX"| CMD
+
+    MEGA -->|"Serial2<br/>TX2 (16) → RX"| HEAT["Autoterm Heater"]
+    HEAT -->|"UART 9600 baud<br/>TX → RX2 (17)"| MEGA
+
+    PC["PC / Node-RED"] <-->|"USB Serial<br/>115200 baud"| MEGA
+
+    subgraph MEGA
+        direction TB
+        RX["Serial1 / Serial2 reception"]
+        RELAY["Immediate relay<br/>without frame filtering"]
+        MON["Frame assembly for display<br/>CRC OK / CRC KO / BROKEN"]
+        INJ["USB injection → Serial2<br/>Length and CRC validation<br/>bus idle: silence ≥ 5 ms"]
+        RX --> RELAY
+        RX --> MON
+        INJ -->|"Validated frame"| RELAY
+    end
+``` -->
+
+Must respect respect specifications below:
 
 ```
  Transparent byte-by-byte relay between the control unit and the heater.
@@ -467,7 +485,7 @@ USB proxy board must respect thoses specifications :
 ```
 
 > [!CAUTION]
-> Check voltage levels, common ground, wiring it following heater documentation. Never connect logic pins directly to an incompatible bus.
+> Check voltage levels, common ground, wiring it following heater documentation. Never connect logic pins directly to an incompatible bus
 
 ---
 
