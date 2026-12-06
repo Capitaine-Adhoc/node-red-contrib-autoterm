@@ -421,7 +421,7 @@ AA | device | payload_len | type | cmd_id | payload... | CRC_hi | CRC_lo
 - https://github.com/tim0816/autoterm_esphome/tree/main
 - https://github.com/prclm/AutotermHeaterController
 
-## 🔌 Hardware 
+## 📟 Hardware 
 
 - Arduino Mega 2560 or compatible board with `Serial1` and `Serial2`.
 - UART connection between the controller and the Arduino.
