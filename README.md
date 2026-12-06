@@ -32,18 +32,8 @@ npm install node-red-contrib-autoterm
 | 2️ | Set the serial path (`/dev/ttyUSB0` or a Windows `COM` port). baud rate defaults to `115200` |
 | 3️ | Import `examples/basic-flow.json` and update the serial port (Optionnal) |
 
----
 
-## 🪢 Nodes
-
-| Node | Role | Details |
-|---|---|---|
-| **autoterm-config** | Shared config | Serial path, baud rate, heater model, reconnect loop, serialized writes. `BUSY` retries the command (default 3), then rejects |
-| **autoterm-in** | Receive | Valid CRC-OK frames, optional source/command filter, decoded payload |
-| **autoterm-command** | Send command | Takes `{action, ...}` (object or JSON string) or a raw hex frame, and builds the frame |
-
-* * *
-### Configuration
+## 🪛 Configuration
 
 | Field | Description |
 |---|---|
@@ -54,7 +44,17 @@ npm install node-red-contrib-autoterm
 > [!IMPORTANT]
 > Models other than the Air 2D and Air 4D have not been tested yet. However, any help testing and improving support for other models is welcome.
 
-* * *
+---
+
+## 🪢 Node-RED Nodes
+
+| Node | Role | Details |
+|---|---|---|
+| **autoterm-config** | Shared config | Serial path, baud rate, heater model, reconnect loop, serialized writes. `BUSY` retries the command (default 3), then rejects |
+| **autoterm-in** | Receive | Valid CRC-OK frames, optional source/command filter, decoded payload |
+| **autoterm-command** | Send command | Takes `{action, ...}` (object or JSON string) or a raw hex frame, and builds the frame |
+
+
 ### Output of `autoterm-in`
 
 | Property | Content |
@@ -68,8 +68,8 @@ npm install node-red-contrib-autoterm
 | `msg.state` | Status only: Victron-style values (`/GenericInput/0/Value`, `/GenericInput/0/Status`) |
 | `msg.error` | Status only: readable fault message, present only when an error code is set |
 
-* * *
-## 🏷️ Topics
+
+### 🏷️ Topics
 
 | Topic | Content |
 |---|---|
@@ -82,13 +82,13 @@ npm install node-red-contrib-autoterm
 | `autoterm/request` | Panel read requests (only if the option is checked) |
 | `autoterm/unknown` | Frames with an unrecognized command |
 
-* * *
-### Examples of output
+
+#### Examples of output
 
 <details>
 <summary>Topic : autoterm/status - (0x0F)</summary>
 
-### autoterm/status - (0x0F)
+#### autoterm/status - (0x0F)
 ```
 {
   "state_code": 4,
@@ -118,7 +118,7 @@ npm install node-red-contrib-autoterm
 <details>
 <summary>Topic : autoterm/settings - (0x02)</summary>
 
-### autoterm/settings - (0x02)
+#### autoterm/settings - (0x02)
 ```
 {
   "use_work_time_raw": 255,
@@ -137,7 +137,7 @@ npm install node-red-contrib-autoterm
 <details>
 <summary>Topic : autoterm/temp - (0x11)</summary>
 
-### autoterm/temp - (0x11)
+#### autoterm/temp - (0x11)
 ```
 {
   "panel_temp_C": 17
@@ -148,7 +148,7 @@ npm install node-red-contrib-autoterm
 <details>
 <summary>Topic : autoterm/version - (0x06)</summary>
 
-### autoterm/version - (0x06)
+#### autoterm/version - (0x06)
 ```
 {
   "version": "2.1.7.3",
@@ -162,7 +162,7 @@ npm install node-red-contrib-autoterm
 <details>
 <summary>Topic : autoterm/diagnostic - (0x01)</summary>
 
-### autoterm/diagnostic - (0x01)
+#### autoterm/diagnostic - (0x01)
 ```
 {
   "status1": 3,
@@ -184,7 +184,7 @@ npm install node-red-contrib-autoterm
 <details>
 <summary>Topic : autoterm/report - (0x0B)</summary>
 
-### autoterm/report - (0x0B)
+#### autoterm/report - (0x0B)
 ```
 {
   "code": 6266,
@@ -323,6 +323,7 @@ npm install node-red-contrib-autoterm
 ```
 </details>
 
+*** 
 > [!TIP]
 > Helpful information, such as **"total_work": "819h 47m"**, can be found in the report topic.
 
