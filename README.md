@@ -82,7 +82,7 @@ npm install node-red-contrib-autoterm
 
 * * *
 
-### Examples of topics output
+### Examples of output
 
 <details>
 
@@ -117,8 +117,11 @@ npm install node-red-contrib-autoterm
 
 </details>
 
+<details>
 
-#### autoterm/status
+<summary>Topic : autoterm/settings - (0x02)</summary>
+
+### autoterm/settings - (0x02)
 
 ```
 {
@@ -134,11 +137,23 @@ npm install node-red-contrib-autoterm
 }
 ```
 
+</details>
+
+<details>
+
+<summary>Topic : autoterm/temp - (0x11)</summary>
+
+### autoterm/temp - (0x11)
+
 ```
 {
   "panel_temp_C": 17
 }
 ```
+
+</details>
+
+
 ### Fuel consumption
 
 `msg.payload.consumption_Lh` (litres per hour) is computed from the measured pump frequency:
