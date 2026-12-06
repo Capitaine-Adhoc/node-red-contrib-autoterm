@@ -322,6 +322,8 @@ npm install node-red-contrib-autoterm
 ```
 </details>
 
+> [!TIP]
+> Helpful information, such as **"total_work": "819h 47m"**, can be found in the report topic.
 
 ### Fuel consumption
 
