@@ -367,11 +367,11 @@ All four fields are **required**; no default value is applied.
 ### Examples of commands
 
 ```json
-{"action":"start","mode":2,"thermostat":20,"power":5,"vent":true}
+{"action":"start","mode":2,"thermostat":18,"power":5,"vent":true}
 {"action":"set","mode":2,"thermostat":20,"power":5,"vent":false}
 
-{"action":"start","mode":4,"thermostat":16,"power":3,"vent":true}
-{"action":"set","mode":4,"thermostat":16,"power":3,"vent":false}
+{"action":"start","mode":4,"thermostat":16,"power":1,"vent":true}
+{"action":"set","mode":4,"thermostat":16,"power":9,"vent":false}
 
 {"action":"fan","power":1}
 {"action":"fan","power":9}
@@ -387,7 +387,7 @@ All four fields are **required**; no default value is applied.
 
 A raw hex frame (string or Buffer), e.g. `AA 03 00 00 0F 58 7C`, is also accepted as payload.
 
-## 🔥 Autoterm protocol
+## 🔥 Proxy & Autoterm protocol
 
 | Item | Value |
 |---|---|
