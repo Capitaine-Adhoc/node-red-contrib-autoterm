@@ -7,14 +7,14 @@
 
 ## 📋 Description
 
-Node-RED nodes to **monitor and control Autoterm heaters** through an Arduino Mega USB serial proxy.
+Node-RED nodes to **monitor and control Autoterm heaters** through an USB serial proxy between heater and command.
 
-- Decode live frames: status, temperature, settings, version, diagnostics
-- Send commands: start, stop, power, fan, temperature, EEPROM report
+- Decode live frames: status, temperature, settings, version, diagnostics, reports
+- Send commands: start, stop, power, fan, temperature, report etc..
 - Pure-JavaScript library (CRC, frames, commands, decoders) reusable outside Node-RED
 
 > [!WARNING]
-> The protocol comes from **reverse engineering and community efforts**; it is not an official specification. Unrecognized bytes, fields and commands remain raw/unknown rather than being given guessed meanings.
+> The protocol interpretation comes from **reverse engineering and community efforts**. it is not an official specification. Unrecognized bytes, fields and commands remain raw/unknown rather than being given guessed meanings.
 
 ---
 
@@ -28,43 +28,14 @@ npm install node-red-contrib-autoterm
 
 | Step | Action |
 |---|---|
-| 1️ | Create one **Autoterm serial** config node and share it among all nodes |
+| 1️ | Add any autoterm node and configure a **Serial connection** that can be reused among all nodes |
 | 2️ | Set the serial path (`/dev/ttyUSB0` or a Windows `COM` port). baud rate defaults to `115200` |
-| 3️ | Import `examples/basic-flow.json` and update the serial port |
+| 3️ | Import `examples/basic-flow.json` and update the serial port (Optionnal) |
 
 > [!NOTE]
 > The config node opens the port and reconnects automatically.
 
 ---
-
-## 🔌 Hardware 
-
-The Arduino proxy board sketch can be found in this dedicated repository : [Capitaine-Adhoc/AutotermProxy](https://github.com/Capitaine-Adhoc/AutotermProxy)
-
-```mermaid
-flowchart LR
-    CMD["Autoterm Controller"] -->|"UART 9600 baud<br/>TX → RX1 (19)"| MEGA["Arduino Mega 2560<br/><br/>Transparent relay<br/>byte by byte"]
-    MEGA -->|"UART 9600 baud<br/>TX1 (18) → RX"| CMD
-
-    MEGA -->|"Serial2<br/>TX2 (16) → RX"| HEAT["Autoterm Heater"]
-    HEAT -->|"UART 9600 baud<br/>TX → RX2 (17)"| MEGA
-
-    PC["PC / Node-RED"] <-->|"USB Serial<br/>115200 baud"| MEGA
-
-    subgraph MEGA
-        direction TB
-        RX["Serial1 / Serial2 reception"]
-        RELAY["Immediate relay<br/>without frame filtering"]
-        MON["Frame assembly for display<br/>CRC OK / CRC KO / BROKEN"]
-        INJ["USB injection → Serial2<br/>Length and CRC validation<br/>bus idle: silence ≥ 5 ms"]
-        RX --> RELAY
-        RX --> MON
-        INJ -->|"Validated frame"| RELAY
-    end
-```
-
-> [!CAUTION]
-> Check voltage levels, common ground, wiring and the original heater documentation before connecting. Never connect logic pins directly to an incompatible bus.
 
 ## 🪢 Nodes
 
@@ -82,7 +53,8 @@ flowchart LR
 | Baud rate | `115200` (USB link to the Arduino proxy) |
 | Heater model | Required to compute `consumption_Lh`: `Air 2D`, `Air 4D`, `Air 8D`, `Air 9D`, `Flow 5D`, `Flow 5B`, `Flow 14D` |
 
-Models other than Air 2D and Air 4D are not tested.
+> [!IMPORTANT]
+> Models other than Air 2D and Air 4D are not tested.. But your help do test and improve other models support is welcome.
 
 ### Output of `autoterm-in`
 
@@ -115,7 +87,8 @@ consumption_Lh = pump_actual_Hz × (ml_per_100_pulses / 100) × 3600 / 1000
 | Flow 5B | Gasoline | 4.4 |
 | Flow 14D | Diesel | 6.8 |
 
-This is an **estimate** derived from the pulse rate, not a measurement. No heater model is assumed: without one configured, decoding of status and diagnostic frames fails with an explicit error.
+> [!NOTE]
+> This is an **estimate** derived from the pulse rate, not a real measurement.
 
 * * *
 
@@ -159,7 +132,7 @@ All four fields are **required**; no default value is applied.
 | `mode` | integer | 1-4 | `2` = panel temperature (thermostat), `4` = power. Modes 1 and 3 are not tested |
 | `thermostat` | integer | 0-40 | Target temperature in °C, ignored by the heater in mode 4 |
 | `power` | integer | 0-9 | Power level, ignored by the heater in mode 2 |
-| `vent` | boolean | – | `true` = ventilation on, `false` = off |
+| `vent` | boolean | – | When thermostat is reached keep circulation vent  `true` = on, `false` = off |
 
 ### Examples
 
@@ -211,6 +184,46 @@ AA | device | payload_len | type | cmd_id | payload... | CRC_hi | CRC_lo
 - https://schlussdienst.net/html/planar-2d-protocol.md
 - https://github.com/tim0816/autoterm_esphome/tree/main
 - https://github.com/prclm/AutotermHeaterController
+
+## 🔌 Hardware 
+
+The detail to build an USB proxy board can be found in this dedicated repository : [Capitaine-Adhoc/AutotermProxy](https://github.com/Capitaine-Adhoc/AutotermProxy)
+USB proxy board must respect thoses specifications :
+
+```
+ Transparent byte-by-byte relay between the control unit and the heater.
+ 
+ Serial: USB to PC / Node-RED (115200)
+ Serial1: UART serial to control pannel (9600)
+ Serial2: UART serial to heater (9600)
+ 
+ USB must display, one frame per line:
+   C: AA 03 00 00 0F 58 7C   [CRC OK]   frame received from the control unit
+   H: AA 04 ...              [CRC OK]   frame received from the heating system
+   C: AA 03 ...              [CRC KO]   complete frame, invalid CRC
+   C: AA 03 00               [BROKEN]   frame discarded after timeout
+   PROXY READY                          at startup
+ 
+ Frame format:
+   AA | device | payload_len | 00 | cmd_id | payload... | CRC16 (BE)
+   Modbus CRC16 (poly 0xA001, init 0xFFFF), most significant byte first (big-endian),
+   calculated on all bytes except the last 2.
+   Note: reverse order compared to standard Modbus RTU.
+ 
+ USB injection (always to the heater), line terminated by LF:
+   AA 03 00 00 03 5D 7C      stop, CRC included (big-endian)
+ 
+ USB responses:
+   INJ: ...        frame injected
+   ERR HEX         non-hexadecimal character / odd number of digits
+   ERR LENGTH      length inconsistent with payload_len
+   ERR CRC         invalid CRC
+   ERR BUSY        bus busy or insufficient TX buffer: retry
+   ERR OVERFLOW    command line too long
+```
+
+> [!CAUTION]
+> Check voltage levels, common ground, wiring it following heater documentation. Never connect logic pins directly to an incompatible bus.
 
 ---
 
