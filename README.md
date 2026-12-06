@@ -359,10 +359,10 @@ All four fields are **required**; no default value is applied.
 
 | Field | Type | Range | Notes |
 |---|---|---|---|
-| `mode` | integer | 1-4 | `1` = Heater temperature (thermostat), `2` = Panel temperature (thermostat), `3` = Air temperature (thermostat), `4` = Power |
+| `mode` | integer | 1-4 | `1` = Heater temperature (thermostat), `2` = Panel temperature (thermostat), `3` = Air temperature (thermostat), `4` = Mode power |
 | `thermostat` | integer | 0-40 | Target temperature in °C, ignored by the heater in mode 4 |
-| `power` | integer | 0-9 | Power level, ignored by the heater in mode 1,2 and 3 |
-| `vent` | boolean | – | When thermostat is reached keep circulation vent  `true` = on, `false` = off |
+| `power` | integer | 0-9 | Power level, ignored by the heater in mode 1, 2 and 3 |
+| `vent` | boolean | – | When target temp is reached keep circulation vent  `true` = on, `false` = off |
 
 ### Examples of commands
 
