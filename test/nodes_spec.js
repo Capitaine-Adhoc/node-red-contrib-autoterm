@@ -91,7 +91,7 @@ describe('Node-RED nodes', function () {
         });
 
         const data = Array(19).fill(0);
-        data[2] = 9;   // error code 9
+        data[2] = 9; // error code 9
         const frame = buildFrame(0x0F, data);
         cfg.bus.emit('line', parseProxyLine(proxyLine('H', frame)));
       });
@@ -175,6 +175,22 @@ describe('Node-RED nodes', function () {
       });
     });
 
+    it('encodes vent false as 2', (done) => {
+      load((cmd, sink, sent) => {
+        sink.on('input', () => {
+          try {
+            assert.deepEqual(sent[0].slice(5, 11), [0xFF, 0xFF, 2, 21, 2, 3]);
+            done();
+          } catch (e) {
+            done(e);
+          }
+        });
+        cmd.receive({
+          payload: { action: 'start', mode: 2, thermostat: 21, power: 3, vent: false },
+        });
+      });
+    });
+
     it('accepts a JSON string payload', (done) => {
       load((cmd, sink, sent) => {
         sink.on('input', () => {
@@ -207,15 +223,20 @@ describe('Node-RED nodes', function () {
 
     it('sends nothing and raises an error on an invalid command', (done) => {
       load((cmd, sink, sent) => {
-        cmd.on('call:error', () => {
+        cmd.once('call:error', (call) => {
           try {
             assert.equal(sent.length, 0);
+            const err = call && call.arguments ? call.arguments[0] : call;
+            assert(/vent/i.test(String(err && err.message ? err.message : err)));
             done();
           } catch (e) {
             done(e);
           }
         });
-        cmd.receive({ payload: { action: 'start', mode: 2, thermostat: 21, power: 3, vent: 2 } });
+        // vent must be a boolean: a number is rejected
+        cmd.receive({
+          payload: { action: 'start', mode: 2, thermostat: 21, power: 3, vent: 2 },
+        });
       });
     });
   });
